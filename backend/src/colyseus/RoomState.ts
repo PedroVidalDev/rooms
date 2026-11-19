@@ -22,6 +22,7 @@ export class ChatMessage extends Schema {
 }
 
 export class RoomState extends Schema {
+  @type("string") ownerSessionId: string = "";
   @type({ map: Player }) players = new MapSchema<Player>();
   @type("string") roomName: string = "";
   @type({ array: ChatMessage }) chat = new ArraySchema<ChatMessage>();

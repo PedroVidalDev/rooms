@@ -39,6 +39,7 @@ export const ThreeRoom = (props: ThreeRoomProps = {}) => {
   const [players, setPlayers] = useState<Record<string, Player>>({});
   const [roomInstance, setRoomInstance] = useState<Room<RoomState> | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [ownerSessionId, setOwnerSessionId] = useState<string>('');
   const [activeRoomName, setActiveRoomName] = useState<string>(locationState?.roomName ?? '');
   const [maxClientsCount, setMaxClientsCount] = useState<number>(locationState?.maxClients ?? 8);
   const [cameraMode, setCameraMode] = useState<CameraMode>('third-person');
@@ -65,6 +66,10 @@ export const ThreeRoom = (props: ThreeRoomProps = {}) => {
       return;
     }
     navigate('/');
+  };
+
+  const handleKickPlayer = (targetSessionId: string) => {
+    roomRef.current?.send('kick_user', targetSessionId);
   };
 
   useHotkeys({
@@ -95,6 +100,9 @@ export const ThreeRoom = (props: ThreeRoomProps = {}) => {
     }
     if (state.maxClients) {
       setMaxClientsCount(state.maxClients);
+    }
+    if (state.ownerSessionId !== undefined) {
+      setOwnerSessionId(state.ownerSessionId);
     }
   };
 
@@ -162,6 +170,21 @@ export const ThreeRoom = (props: ThreeRoomProps = {}) => {
           }
           if (state.maxClients) {
             setMaxClientsCount(state.maxClients);
+          }
+          if (state.ownerSessionId !== undefined) {
+            setOwnerSessionId(state.ownerSessionId);
+          }
+        });
+
+        room.onLeave((code, reason) => {
+          if (detached) {
+            return;
+          }
+          if (code === 4000) {
+            redirect('/', {
+              replace: true,
+              state: { error: reason || 'Você foi expulso da sala.' },
+            });
           }
         });
 
@@ -255,6 +278,9 @@ export const ThreeRoom = (props: ThreeRoomProps = {}) => {
         roomId={roomInstance?.roomId}
         players={players}
         maxClients={maxClientsCount}
+        sessionId={sessionId}
+        ownerSessionId={ownerSessionId}
+        onKickPlayer={handleKickPlayer}
         onLeaveRoom={handleLeaveRoom}
       />
 

@@ -134,9 +134,37 @@ export class EnglishRoom extends Room<{ state: RoomState }> {
 
       this.state.chat.push(chatMessage);
     });
+
+    this.onMessage("kick_user", (client, targetSessionId: string) => {
+      if (client.sessionId !== this.state.ownerSessionId) return;
+      if (targetSessionId === client.sessionId) return;
+
+      const targetClient = this.clients.find((c) => c.sessionId === targetSessionId);
+      if (!targetClient) return;
+
+      const player = this.state.players.get(targetSessionId);
+      if (!player) return;
+
+      this.voiceReadyClients.delete(targetSessionId);
+      this.state.players.delete(targetSessionId);
+      this.broadcast("voice-peer-left", { sessionId: targetSessionId }, { except: targetClient });
+      targetClient.leave(4000, "Você foi expulso da sala.");
+
+      const chatMessage = new ChatMessage();
+      chatMessage.id = crypto.randomUUID();
+      chatMessage.type = "SERVER_LOG";
+      chatMessage.message = `${player.name} foi expulso da sala!`;
+      chatMessage.timestamp = Date.now();
+
+      this.state.chat.push(chatMessage);
+    })
   }
 
   onJoin(client: Client, options: any) {
+    if (!this.state.ownerSessionId) {
+      this.state.ownerSessionId = client.sessionId;
+    }
+
     if (this.password && this.password !== options?.password) {
       throw new ServerError(403, "Senha incorreta.");
     }
@@ -178,6 +206,10 @@ export class EnglishRoom extends Room<{ state: RoomState }> {
     chatMessage.timestamp = Date.now();
 
     this.state.chat.push(chatMessage);
+
+    if (this.state.ownerSessionId === client.sessionId) {
+      this.state.ownerSessionId = this.state.players.keys().next().value ?? "";
+    }
   }
 
   onDispose() {

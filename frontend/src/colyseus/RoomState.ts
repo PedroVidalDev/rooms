@@ -40,6 +40,7 @@ defineTypes(ChatMessage, {
 });
 
 export class RoomState extends Schema {
+  ownerSessionId = "";
   players = new MapSchema<Player>();
   roomName = "";
   chat = new ArraySchema<ChatMessage>();
@@ -47,6 +48,7 @@ export class RoomState extends Schema {
 }
 
 defineTypes(RoomState, {
+  ownerSessionId: "string",
   players: { map: Player },
   roomName: "string",
   chat: { array: ChatMessage },
