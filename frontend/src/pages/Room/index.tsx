@@ -126,6 +126,7 @@ export const ThreeRoom = (props: ThreeRoomProps = {}) => {
             {
               roomName: createState.roomName,
               maxClients: createState.maxClients ?? 8,
+              password: createState.password,
             },
             RoomState,
           );
@@ -134,7 +135,13 @@ export const ThreeRoom = (props: ThreeRoomProps = {}) => {
             redirect(`/room/${room.roomId}`, { replace: true });
           }
         } else {
-          room = await client.joinById(initialRoomId, {}, RoomState);
+          room = await client.joinById(
+            initialRoomId,
+            {
+              password: createState?.password,
+            },
+            RoomState,
+          );
         }
 
         if (detached) {

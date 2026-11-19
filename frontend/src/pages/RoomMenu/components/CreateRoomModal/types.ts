@@ -4,5 +4,5 @@ export type CreateRoomModalProps = {
   isOpen: boolean;
   availableRooms: LobbyRoomEntry[];
   onClose: () => void;
-  onCreateRoom: (roomName: string, maxClients: number) => void;
+  onCreateRoom: (roomName: string, maxClients: number, password?: string) => void;
 };

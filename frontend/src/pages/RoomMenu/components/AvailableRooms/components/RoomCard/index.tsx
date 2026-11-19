@@ -1,11 +1,12 @@
 import { Button } from "../../../../../../components/Button";
-import { getRoomDisplayName, isRoomFull } from "../../helpers";
+import { getRoomDisplayName, isRoomFull, isRoomPrivate } from "../../helpers";
 import type { RoomCardProps } from "./types";
 
 export const RoomCard = (props: RoomCardProps) => {
   const { room, onJoin } = props;
 
   const isFull = isRoomFull(room);
+  const isPrivate = isRoomPrivate(room);
   const displayName = getRoomDisplayName(room);
 
   return (
@@ -22,17 +23,34 @@ export const RoomCard = (props: RoomCardProps) => {
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-        <strong
-          style={{
-            fontSize: 14,
-            color: "#e7edf5",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-          {displayName}
-        </strong>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+          <strong
+            style={{
+              fontSize: 14,
+              color: "#e7edf5",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          >
+            {displayName}
+          </strong>
+          {isPrivate && (
+            <span
+              style={{
+                fontSize: 10,
+                fontWeight: 700,
+                padding: "2px 6px",
+                borderRadius: 999,
+                background: "rgba(223, 190, 98, 0.16)",
+                color: "#dfbe62",
+                flexShrink: 0,
+              }}
+            >
+              🔒 Privada
+            </span>
+          )}
+        </div>
         <span style={{ fontSize: 11, color: "rgba(231, 237, 245, 0.55)" }}>
           ID: {room.roomId}
         </span>

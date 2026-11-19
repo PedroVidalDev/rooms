@@ -5,6 +5,7 @@ import { verifyRoomToken } from "../middlewares/authMiddleware.js";
 type CreateRoomOptions = {
   roomName?: string;
   maxClients?: number;
+  password?: string;
 }
 
 type MoveMessage = {
@@ -24,6 +25,7 @@ const groundedY = 0.5;
 
 export class EnglishRoom extends Room<{ state: RoomState }> {
   private static activeRoomNames = new Set<string>();
+  private password: string = "";
   private normalizedRoomName: string = "";
 
   private voiceReadyClients = new Set<string>();
@@ -48,6 +50,7 @@ export class EnglishRoom extends Room<{ state: RoomState }> {
       throw new ServerError(400, "Max clients must be between 1 and 8.");
     }
 
+    this.password = options.password?.trim() ?? ""
     this.normalizedRoomName = normalizedName;
     this.maxClients = maxClients;
     EnglishRoom.activeRoomNames.add(normalizedName);
@@ -56,7 +59,7 @@ export class EnglishRoom extends Room<{ state: RoomState }> {
     this.state.roomName = rawName;
     this.state.maxClients = maxClients;
 
-    this.setMetadata({ roomName: rawName });
+    this.setMetadata({ roomName: rawName, hasPassword: Boolean(this.password) });
 
     this.onMessage("move", (client, message: MoveMessage) => {
       const player = this.state.players.get(client.sessionId);
@@ -134,6 +137,10 @@ export class EnglishRoom extends Room<{ state: RoomState }> {
   }
 
   onJoin(client: Client, options: any) {
+    if (this.password && this.password !== options?.password) {
+      throw new ServerError(403, "Senha incorreta.");
+    }
+
     const player = new Player();
     const spawn = this.findSpawnPosition();
 

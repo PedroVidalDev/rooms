@@ -5,6 +5,7 @@ export type LobbyRoomEntry = {
   locked?: boolean;
   metadata?: {
     roomName?: string;
+    hasPassword?: boolean;
   };
 };
 

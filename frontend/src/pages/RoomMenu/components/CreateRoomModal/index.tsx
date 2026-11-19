@@ -10,6 +10,7 @@ export const CreateRoomModal = (props: CreateRoomModalProps) => {
 
   const [roomName, setRoomName] = useState("");
   const [maxClients, setMaxClients] = useState<number>(8);
+  const [password, setPassword] = useState("");
   const [modalError, setModalError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,7 +49,12 @@ export const CreateRoomModal = (props: CreateRoomModalProps) => {
     }
 
     setModalError(null);
-    onCreateRoom(validation.trimmedName, clampMaxClients(maxClients));
+    const trimmedPassword = password.trim();
+    onCreateRoom(
+      validation.trimmedName,
+      clampMaxClients(maxClients),
+      trimmedPassword || undefined,
+    );
   };
 
   return (
@@ -167,6 +173,15 @@ export const CreateRoomModal = (props: CreateRoomModalProps) => {
             max={8}
             value={maxClients}
             onChange={(e) => setMaxClients(Number(e.target.value))}
+          />
+
+          <TextInput
+            id="create-room-password"
+            label="Senha da Sala (opcional)"
+            type="password"
+            placeholder="Deixe em branco para sala pública"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
 
           <div style={{ display: "flex", gap: 10, marginTop: 4 }}>

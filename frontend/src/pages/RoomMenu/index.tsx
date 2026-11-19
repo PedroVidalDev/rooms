@@ -12,6 +12,7 @@ import { AUTH_TOKEN_STORAGE_KEY } from "../../storage/authToken";
 import { AvailableRooms } from "./components/AvailableRooms";
 import { CreateRoomModal } from "./components/CreateRoomModal";
 import { JoinByIdForm } from "./components/JoinByIdForm";
+import { RoomPasswordModal } from "./components/RoomPasswordModal";
 import { UserAccountBar } from "./components/UserAccountBar";
 import {
   buildLobbyBannerHighlights,
@@ -31,6 +32,7 @@ export const RoomMenu = () => {
     extractLocationError(location.state),
   );
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [passwordPromptRoom, setPasswordPromptRoom] = useState<LobbyRoomEntry | null>(null);
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < 1000);
 
   useEffect(() => {
@@ -43,16 +45,34 @@ export const RoomMenu = () => {
   }, []);
 
   const handleJoinRoom = (roomId: string) => {
+    const targetRoom = availableRooms.find((r) => r.roomId === roomId);
+    if (targetRoom?.metadata?.hasPassword) {
+      setError(null);
+      setPasswordPromptRoom(targetRoom);
+      return;
+    }
+
     navigate(`/room/${encodeURIComponent(roomId)}`);
   };
 
-  const handleCreateRoom = (roomName: string, maxClients: number) => {
+  const handleConfirmJoinWithPassword = (roomId: string, password: string) => {
+    setError(null);
+    setPasswordPromptRoom(null);
+    navigate(`/room/${encodeURIComponent(roomId)}`, {
+      state: {
+        password,
+      },
+    });
+  };
+
+  const handleCreateRoom = (roomName: string, maxClients: number, password?: string) => {
     setError(null);
     setIsCreateModalOpen(false);
     navigate("/room/new", {
       state: {
         roomName,
         maxClients,
+        password,
       },
     });
   };
@@ -216,6 +236,12 @@ export const RoomMenu = () => {
         availableRooms={availableRooms}
         onClose={() => setIsCreateModalOpen(false)}
         onCreateRoom={handleCreateRoom}
+      />
+
+      <RoomPasswordModal
+        room={passwordPromptRoom}
+        onClose={() => setPasswordPromptRoom(null)}
+        onConfirmPassword={handleConfirmJoinWithPassword}
       />
     </div>
   );
