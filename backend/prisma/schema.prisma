@@ -14,6 +14,22 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+  ACTION_TAKEN
+}
+
+enum ReportReasonCode {
+  HARASSMENT
+  HATE_SPEECH
+  OFFENSIVE_LANGUAGE
+  SPAM_OR_DISRUPTION
+  INAPPROPRIATE_CONTENT
+  OTHER
+}
+
 model User {
   id         Int       @id @default(autoincrement())
   name       String
@@ -25,6 +41,9 @@ model User {
   deletedAt  DateTime?
   isActive   Boolean   @default(true)
   isVerified Boolean   @default(false)
+
+  reportsReceived Report[] @relation("ReportsReceived")
+  reportsFiled    Report[] @relation("ReportsFiled")
 
   @@map("tb_users")
 }
@@ -38,4 +57,42 @@ model UserVerificationCode {
   createdAt  DateTime @default(now())
 
   @@map("tb_user_verification_codes")
+}
+
+model ReportReason {
+  id           Int              @id @default(autoincrement())
+  code         ReportReasonCode @unique
+  label        String
+  description  String?
+  isActive     Boolean          @default(true)
+  displayOrder Int              @default(0)
+  createdAt    DateTime         @default(now())
+
+  reports Report[]
+
+  @@map("tb_report_reasons")
+}
+
+model Report {
+  id                Int          @id @default(autoincrement())
+  reportedUserId    Int
+  reporterUserId    Int
+  reasonId          Int
+  roomId            String?
+  roomName          String?
+  description       String?
+  recentMessages    Json
+  voiceRecordingUrl String?
+  status            ReportStatus @default(PENDING)
+  createdAt         DateTime     @default(now())
+
+  reportedUser User         @relation("ReportsReceived", fields: [reportedUserId], references: [id])
+  reporterUser User         @relation("ReportsFiled", fields: [reporterUserId], references: [id])
+  reason       ReportReason @relation(fields: [reasonId], references: [id])
+
+  @@index([reportedUserId])
+  @@index([reporterUserId])
+  @@index([reasonId])
+  @@index([createdAt])
+  @@map("tb_reports")
 }
