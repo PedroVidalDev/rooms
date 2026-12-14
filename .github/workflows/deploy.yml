@@ -1,9 +1,7 @@
 name: Build and Deploy to Oracle VM
 
+# Deploy agora e feito pelo Dockhand (git stack com auto-sync). Mantido apenas para execucao manual.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:

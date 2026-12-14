@@ -1,0 +1,33 @@
+name: rooms-backend
+
+services:
+  backend:
+    image: rooms-backend:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    volumes:
+      - rooms_uploads:/app/uploads
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-8090}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in Dockhand stack variables}
+      REDIS_HOST: ${REDIS_HOST:?Set REDIS_HOST in Dockhand stack variables}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in Dockhand stack variables}
+    ports:
+      - "${PORT:-8090}:${PORT:-8090}"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 8090) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  rooms_uploads:
